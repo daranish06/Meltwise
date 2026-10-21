@@ -4,3 +4,4 @@ data/meltwise.db
 data/test_shift.csv
 .venv/
 .vscode/
+data/meltwise.db-journal
