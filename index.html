@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeltWise Prototype</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:40px 20px;display:flex;flex-direction:column;gap:20px}
+h1{font-size:36px;color:var(--brand);font-weight:800}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.links{grid-template-columns:1fr}}
+a.card{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;color:var(--fg);text-decoration:none}
+a.card b{font-size:18px}
+a.card:hover{border-color:var(--melt)}
+ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>MeltWise</h1>
+  <p class="muted">Per-batch energy costing for induction furnaces. This demo runs a simulated 12-hour shift through the MeltWise edge engine.</p>
+  <div class="links">
+    <a class="card" href="/dashboard"><b>Owner dashboard</b><span class="muted">Live power, batch costs, holding loss, daily summary.</span></a>
+    <a class="card" href="/operator"><b>Operator tablet</b><span class="muted">Furnace state and the "Are moulds ready?" prompt.</span></a>
+  </div>
+  <div>
+    <h2 style="font-size:18px;margin-bottom:8px">How to run the demo</h2>
+    <ol>
+      <li>Open the dashboard on the laptop and the operator screen on a phone or tablet (same Wi-Fi), or side by side.</li>
+      <li>The shift plays automatically. Use Skip 30 min to move ahead.</li>
+      <li>When a hold passes 20 minutes, the tablet asks "Are moulds ready?". Tap Ready to end the hold and see the saving on the dashboard.</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

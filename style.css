@@ -1,0 +1,31 @@
+/* MeltWise shared styles: Schneider-adjacent greens, orange for holding loss. */
+:root{
+  --bg:#f3f5f1; --surface:#ffffff; --surface-2:#eef2eb; --line:#d8dfd5;
+  --fg:#15231c; --muted:#5a6a61; --brand:#234236; --brand-fg:#ffffff;
+  --melt:#6db33f; --melt-soft:#e2f1d5; --hold:#e2830a; --hold-soft:#fdebd1;
+  --peak:#f6e9e6; --bad:#c2410c; --good:#24913a; --grid:#e5eae2;
+  --font:"Segoe UI",Roboto,"Noto Sans",system-ui,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"Roboto Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#101915; --surface:#16221d; --surface-2:#1c2a24; --line:#2c3c34;
+  --fg:#e5eee8; --muted:#9cb0a4; --brand:#a6d986; --brand-fg:#10251a;
+  --melt:#86cf52; --melt-soft:#22341c; --hold:#f2a03a; --hold-soft:#392914;
+  --peak:#2b1f1d; --bad:#f08a5d; --good:#5bcd6e; --grid:#24332c; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.45}
+h1,h2,h3{margin:0;line-height:1.15}
+button{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--melt);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.pill.peak{background:var(--peak);color:var(--bad)}
+.pill.offpeak{background:var(--melt-soft);color:var(--good)}
+.st-MELTING{color:var(--good)} .st-HOLDING{color:var(--hold)}
+.chip{font-family:var(--mono);font-size:13px;font-weight:600;padding:4px 10px;border-radius:6px;background:var(--surface-2);color:var(--muted)}
+.chip.MELTING{background:var(--melt-soft);color:var(--good)}
+.chip.HOLDING{background:var(--hold-soft);color:var(--hold)}
+.offline{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:var(--bad);color:#fff;padding:6px 14px;border-radius:8px;font-size:13px;z-index:9}

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeltWise · Operator</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+html,body{height:100%}
+body{display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--brand);color:var(--brand-fg);flex-wrap:wrap}
+.bar b{font-size:18px}
+.bar .sp{flex:1}
+.bar button{font:inherit;font-size:14px;border-radius:8px;border:none;padding:6px 10px;background:rgba(255,255,255,.18);color:inherit}
+.main{flex:1;display:flex;flex-direction:column;gap:16px;padding:18px;max-width:900px;width:100%;margin:0 auto}
+.state{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.state .lbl{font-size:14px;color:var(--muted)}
+.state .name{font-size:clamp(36px,7vw,60px);font-weight:800;line-height:1}
+.state .timer{font-family:var(--mono);font-size:clamp(36px,7vw,58px);font-weight:600;text-align:right}
+.state .kw{font-size:14px;color:var(--muted);text-align:right}
+.alert{border:4px solid var(--hold);background:var(--hold-soft);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(226,131,10,.15)}}
+@media (prefers-reduced-motion:reduce){.alert{animation:none}}
+.q{font-size:clamp(32px,6vw,48px);font-weight:800;line-height:1.15}
+.q-sub{font-size:18px;color:var(--muted)}
+.esc{font-size:16px;font-weight:700;color:var(--bad)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.big{border:none;border-radius:16px;min-height:120px;font-size:clamp(26px,4.5vw,36px);font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.1}
+.big small{font-size:16px;font-weight:600;opacity:.85}
+.big.ready{background:var(--good);color:#fff}
+.big.delay{background:var(--surface);color:var(--fg);border:2px solid var(--line)}
+.calm{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:600;font-size:16px}
+.hist{font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>MeltWise</b><span>Furnace 1</span><span class="sp"></span>
+  <span class="mono" id="clock">--:--</span>
+  <button id="sound" type="button">Turn on sound</button>
+</div>
+
+<div class="main">
+  <div class="state">
+    <div>
+      <div class="lbl">Furnace now</div>
+      <div class="name" id="state">IDLE</div>
+    </div>
+    <div>
+      <div class="timer" id="timer">00:00</div>
+      <div class="kw" id="kw">0 kW</div>
+    </div>
+  </div>
+
+  <div class="alert" id="alert" hidden>
+    <div class="q">Are moulds ready?</div>
+    <div class="q-sub" id="qSub">Metal has been held hot for 20 min.</div>
+    <div class="esc" id="esc" hidden>Supervisor has been notified.</div>
+    <div class="btns">
+      <button class="big ready" id="ready" type="button">Ready<small>Start pouring</small></button>
+      <button class="big delay" id="delay" type="button">Delay<small id="delayMin">Ask again in 10 min</small></button>
+    </div>
+  </div>
+
+  <div class="calm" id="calm">No action needed. This screen stays quiet until the furnace needs you.</div>
+
+  <div class="hist" id="hist"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let soundOn = false, lastAlertId = null, current = null, actx = null;
+
+$('sound').onclick = () => {
+  soundOn = !soundOn; $('sound').textContent = soundOn ? 'Sound on' : 'Turn on sound';
+  if (soundOn && !actx) { actx = new (window.AudioContext || window.webkitAudioContext)(); beep(); }
+};
+function beep(){
+  if (!soundOn || !actx) return;
+  [0, 0.35].forEach(t => {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.25, actx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + t + 0.3);
+    o.start(actx.currentTime + t); o.stop(actx.currentTime + t + 0.3);
+  });
+}
+function toast(msg){
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; document.body.append(el);
+  setTimeout(() => el.remove(), 2200);
+}
+async function respond(response){
+  if (!current || !current.live.alert) return;
+  const r = await fetch('/api/respond', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({alert_id: current.live.alert.id, response})});
+  const j = await r.json();
+  if (j.ok) toast(response === 'ready' ? 'Ready recorded. Start pouring.' : `Delay recorded. We will ask again in ${current.config.snooze_minutes} min.`);
+  poll();
+}
+$('ready').onclick = () => respond('ready');
+$('delay').onclick = () => respond('delay');
+
+function render(d){
+  current = d;
+  const lv = d.live;
+  $('clock').textContent = lv.time ? lv.time.slice(11, 16) : '--:--';
+  $('state').textContent = lv.state;
+  $('state').className = 'name st-' + lv.state;
+  const mins = lv.state === 'HOLDING' ? lv.held_minutes : lv.state_minutes;
+  const m = Math.floor(mins), s = Math.round((mins - m) * 60) % 60;
+  $('timer').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  $('kw').textContent = Math.round(lv.kw) + ' kW';
+
+  const a = lv.alert;
+  $('alert').hidden = !a; $('calm').hidden = !!a;
+  if (a){
+    $('qSub').textContent = `Metal has been held hot for ${Math.round(lv.held_minutes)} min.`;
+    $('esc').hidden = !a.escalated;
+    $('delayMin').textContent = `Ask again in ${d.config.snooze_minutes} min`;
+    if (a.id !== lastAlertId){ lastAlertId = a.id; beep(); }
+  } else {
+    $('calm').textContent = lv.snoozed_until && lv.state === 'HOLDING'
+      ? `Delayed. Next check at ${lv.snoozed_until.slice(11, 16)}.`
+      : 'No action needed. This screen stays quiet until the furnace needs you.';
+  }
+  const answered = d.alerts.filter(x => x.status !== 'open').slice(-3).reverse();
+  $('hist').innerHTML = answered.map(x => `<span>${x.raised_at.slice(11, 16)} · Batch ${x.batch_id} · ${({ready:'Ready', delay:'Delayed', no_response:'No reply'})[x.status]}</span>`).join('');
+}
+async function poll(){
+  try { const r = await fetch('/api/live', {cache:'no-store'}); render(await r.json()); }
+  catch (e) { /* engine offline: keep last screen */ }
+}
+setInterval(poll, 500); poll();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+data/meltwise.db
+data/test_shift.csv
+.venv/
+.vscode/
