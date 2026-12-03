@@ -54,4 +54,11 @@ archive/  first software-only concept (kept for reference)
 - Plant-scale impact is **estimated** with our furnace model calibrated to these figures: about **2.4 %** less furnace energy, roughly **₹19–24 lakh per year**, about **130–160 t CO₂ per year** (grid factor ≈ 0.7 kg/kWh, 250 working days). These are estimates, not measured savings.
 
 ## Team
-Team MeltWise – Department of EEE, PSG Institute of Technology and Applied Research.
+Team MeltWise – Department of EEE, PSG Institute of Technology and Applied Research
+
+- Balaharish M (team lead)
+- Dhanush T
+- Bavithran T
+- Daranish K
+
+Mentor: Mr. Ravikrishna S
