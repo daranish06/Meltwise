@@ -18,6 +18,17 @@ Today the operator checks the molten metal with a pyrometer and turns the power 
 - Live temperature, overshoot and energy (kWh) per heat
 - Safety: emergency stop and over-temperature (> 1580 °C) open all contactors
 
+## Measured on the prototype
+
+Same heat from 1400 °C, side by side on the HMI:
+
+| | AUTO (MeltWise) | MANUAL (operator) |
+|---|---|---|
+| Overshoot | 0 °C | 57 °C |
+| Energy for the heat | 71 kWh | 81 kWh |
+
+Other runs: AUTO 0 °C vs late manual turn-down 40–57 °C.
+
 **Demo note:** the furnace temperature is simulated inside the PLC (OB30). The control logic, outputs and HMI are the real system.
 
 ## Architecture
