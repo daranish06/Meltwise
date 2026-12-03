@@ -1,0 +1,103 @@
+// ===== FURNACE 1 =====
+IF "F1_SG" THEN "F1_Target" := 1517.0; ELSE "F1_Target" := 1477.0; END_IF;
+"F1_Fault" := "HMI_Stop" OR ("F1_Temp" > 1580.0);
+IF "F1_BtnNext" AND NOT "F1_NextOld" AND NOT "F1_Fault" THEN
+  "F1_Melt" := TRUE; "F1_Hold" := FALSE; "F1_HoldOn" := FALSE;
+  "F1_Energy" := 0.0; "F1_Peak" := "F1_Temp";
+END_IF;
+"F1_NextOld" := "F1_BtnNext";
+IF "F1_Melt" AND (("F1_Auto" AND "F1_Temp" >= "F1_Target") OR (NOT "F1_Auto" AND "F1_BtnDown")) THEN
+  "F1_Melt" := FALSE; "F1_Hold" := TRUE; "F1_HoldOn" := FALSE;
+END_IF;
+IF "F1_Hold" THEN
+  IF "F1_Temp" < "F1_Target" - 10.0 THEN "F1_HoldOn" := TRUE;
+  ELSIF "F1_Temp" >= "F1_Target" THEN "F1_HoldOn" := FALSE;
+  END_IF;
+END_IF;
+IF ("F1_Melt" OR "F1_Hold") AND "F1_Temp" > "F1_Peak" THEN "F1_Peak" := "F1_Temp"; END_IF;
+"F1_Overshoot" := "F1_Peak" - "F1_Target";
+IF "F1_Overshoot" < 0.0 THEN "F1_Overshoot" := 0.0; END_IF;
+IF "F1_Hold" AND "F1_BtnLadle" AND NOT "F1_LadleOld" THEN
+  "F1_Hold" := FALSE; "F1_HoldOn" := FALSE; "F1_Temp" := 30.0;
+END_IF;
+"F1_LadleOld" := "F1_BtnLadle";
+IF "F1_Fault" THEN "F1_Melt" := FALSE; "F1_Hold" := FALSE; "F1_HoldOn" := FALSE; END_IF;
+"K1" := ("F1_Melt" OR "F1_HoldOn") AND NOT "F1_Fault";
+
+// ===== FURNACE 2 =====
+IF "F2_SG" THEN "F2_Target" := 1517.0; ELSE "F2_Target" := 1477.0; END_IF;
+"F2_Fault" := "HMI_Stop" OR ("F2_Temp" > 1580.0);
+IF "F2_BtnNext" AND NOT "F2_NextOld" AND NOT "F2_Fault" THEN
+  "F2_Melt" := TRUE; "F2_Hold" := FALSE; "F2_HoldOn" := FALSE;
+  "F2_Energy" := 0.0; "F2_Peak" := "F2_Temp";
+END_IF;
+"F2_NextOld" := "F2_BtnNext";
+IF "F2_Melt" AND (("F2_Auto" AND "F2_Temp" >= "F2_Target") OR (NOT "F2_Auto" AND "F2_BtnDown")) THEN
+  "F2_Melt" := FALSE; "F2_Hold" := TRUE; "F2_HoldOn" := FALSE;
+END_IF;
+IF "F2_Hold" THEN
+  IF "F2_Temp" < "F2_Target" - 10.0 THEN "F2_HoldOn" := TRUE;
+  ELSIF "F2_Temp" >= "F2_Target" THEN "F2_HoldOn" := FALSE;
+  END_IF;
+END_IF;
+IF ("F2_Melt" OR "F2_Hold") AND "F2_Temp" > "F2_Peak" THEN "F2_Peak" := "F2_Temp"; END_IF;
+"F2_Overshoot" := "F2_Peak" - "F2_Target";
+IF "F2_Overshoot" < 0.0 THEN "F2_Overshoot" := 0.0; END_IF;
+IF "F2_Hold" AND "F2_BtnLadle" AND NOT "F2_LadleOld" THEN
+  "F2_Hold" := FALSE; "F2_HoldOn" := FALSE; "F2_Temp" := 30.0;
+END_IF;
+"F2_LadleOld" := "F2_BtnLadle";
+IF "F2_Fault" THEN "F2_Melt" := FALSE; "F2_Hold" := FALSE; "F2_HoldOn" := FALSE; END_IF;
+"Lamp_Melt" := ("F2_Melt" OR "F2_HoldOn") AND NOT "F2_Fault";
+
+// ===== FURNACE 3 =====
+IF "F3_SG" THEN "F3_Target" := 1517.0; ELSE "F3_Target" := 1477.0; END_IF;
+"F3_Fault" := "HMI_Stop" OR ("F3_Temp" > 1580.0);
+IF "F3_BtnNext" AND NOT "F3_NextOld" AND NOT "F3_Fault" THEN
+  "F3_Melt" := TRUE; "F3_Hold" := FALSE; "F3_HoldOn" := FALSE;
+  "F3_Energy" := 0.0; "F3_Peak" := "F3_Temp";
+END_IF;
+"F3_NextOld" := "F3_BtnNext";
+IF "F3_Melt" AND (("F3_Auto" AND "F3_Temp" >= "F3_Target") OR (NOT "F3_Auto" AND "F3_BtnDown")) THEN
+  "F3_Melt" := FALSE; "F3_Hold" := TRUE; "F3_HoldOn" := FALSE;
+END_IF;
+IF "F3_Hold" THEN
+  IF "F3_Temp" < "F3_Target" - 10.0 THEN "F3_HoldOn" := TRUE;
+  ELSIF "F3_Temp" >= "F3_Target" THEN "F3_HoldOn" := FALSE;
+  END_IF;
+END_IF;
+IF ("F3_Melt" OR "F3_Hold") AND "F3_Temp" > "F3_Peak" THEN "F3_Peak" := "F3_Temp"; END_IF;
+"F3_Overshoot" := "F3_Peak" - "F3_Target";
+IF "F3_Overshoot" < 0.0 THEN "F3_Overshoot" := 0.0; END_IF;
+IF "F3_Hold" AND "F3_BtnLadle" AND NOT "F3_LadleOld" THEN
+  "F3_Hold" := FALSE; "F3_HoldOn" := FALSE; "F3_Temp" := 30.0;
+END_IF;
+"F3_LadleOld" := "F3_BtnLadle";
+IF "F3_Fault" THEN "F3_Melt" := FALSE; "F3_Hold" := FALSE; "F3_HoldOn" := FALSE; END_IF;
+"Lamp_Hold" := ("F3_Melt" OR "F3_HoldOn") AND NOT "F3_Fault";
+
+// ===== FURNACE 4 =====
+IF "F4_SG" THEN "F4_Target" := 1517.0; ELSE "F4_Target" := 1477.0; END_IF;
+"F4_Fault" := "HMI_Stop" OR ("F4_Temp" > 1580.0);
+IF "F4_BtnNext" AND NOT "F4_NextOld" AND NOT "F4_Fault" THEN
+  "F4_Melt" := TRUE; "F4_Hold" := FALSE; "F4_HoldOn" := FALSE;
+  "F4_Energy" := 0.0; "F4_Peak" := "F4_Temp";
+END_IF;
+"F4_NextOld" := "F4_BtnNext";
+IF "F4_Melt" AND (("F4_Auto" AND "F4_Temp" >= "F4_Target") OR (NOT "F4_Auto" AND "F4_BtnDown")) THEN
+  "F4_Melt" := FALSE; "F4_Hold" := TRUE; "F4_HoldOn" := FALSE;
+END_IF;
+IF "F4_Hold" THEN
+  IF "F4_Temp" < "F4_Target" - 10.0 THEN "F4_HoldOn" := TRUE;
+  ELSIF "F4_Temp" >= "F4_Target" THEN "F4_HoldOn" := FALSE;
+  END_IF;
+END_IF;
+IF ("F4_Melt" OR "F4_Hold") AND "F4_Temp" > "F4_Peak" THEN "F4_Peak" := "F4_Temp"; END_IF;
+"F4_Overshoot" := "F4_Peak" - "F4_Target";
+IF "F4_Overshoot" < 0.0 THEN "F4_Overshoot" := 0.0; END_IF;
+IF "F4_Hold" AND "F4_BtnLadle" AND NOT "F4_LadleOld" THEN
+  "F4_Hold" := FALSE; "F4_HoldOn" := FALSE; "F4_Temp" := 30.0;
+END_IF;
+"F4_LadleOld" := "F4_BtnLadle";
+IF "F4_Fault" THEN "F4_Melt" := FALSE; "F4_Hold" := FALSE; "F4_HoldOn" := FALSE; END_IF;
+"Lamp_Alarm" := ("F4_Melt" OR "F4_HoldOn") AND NOT "F4_Fault";

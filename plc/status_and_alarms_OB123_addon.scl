@@ -1,0 +1,15 @@
+// Optional add-on (append to the end of meltwise [OB123])
+// Requires tags: F1_State..F4_State (Int, %MW200..%MW206), Alarm_Word (Word, %MW210)
+
+// Furnace status for HMI colours: 0 READY, 1 MELTING, 2 HOLDING, 3 FAULT
+IF "F1_Fault" THEN "F1_State" := 3; ELSIF "F1_Hold" THEN "F1_State" := 2; ELSIF "F1_Melt" THEN "F1_State" := 1; ELSE "F1_State" := 0; END_IF;
+IF "F2_Fault" THEN "F2_State" := 3; ELSIF "F2_Hold" THEN "F2_State" := 2; ELSIF "F2_Melt" THEN "F2_State" := 1; ELSE "F2_State" := 0; END_IF;
+IF "F3_Fault" THEN "F3_State" := 3; ELSIF "F3_Hold" THEN "F3_State" := 2; ELSIF "F3_Melt" THEN "F3_State" := 1; ELSE "F3_State" := 0; END_IF;
+IF "F4_Fault" THEN "F4_State" := 3; ELSIF "F4_Hold" THEN "F4_State" := 2; ELSIF "F4_Melt" THEN "F4_State" := 1; ELSE "F4_State" := 0; END_IF;
+
+// Alarm bits for HMI discrete alarms (bit 0..3 = furnace 1..4 fault)
+"Alarm_Word" := 16#0;
+IF "F1_Fault" THEN "Alarm_Word" := "Alarm_Word" OR 16#1; END_IF;
+IF "F2_Fault" THEN "Alarm_Word" := "Alarm_Word" OR 16#2; END_IF;
+IF "F3_Fault" THEN "Alarm_Word" := "Alarm_Word" OR 16#4; END_IF;
+IF "F4_Fault" THEN "Alarm_Word" := "Alarm_Word" OR 16#8; END_IF;

@@ -1,0 +1,31 @@
+// Furnace 1
+IF "K1" THEN
+  "F1_Temp" := "F1_Temp" + 0.5;  "F1_Energy" := "F1_Energy" + 0.2;
+ELSE
+  "F1_Temp" := "F1_Temp" - 0.2;
+END_IF;
+IF "F1_Temp" < 30.0 THEN "F1_Temp" := 30.0; END_IF;
+
+// Furnace 2
+IF "Lamp_Melt" THEN
+  "F2_Temp" := "F2_Temp" + 0.5;  "F2_Energy" := "F2_Energy" + 0.2;
+ELSE
+  "F2_Temp" := "F2_Temp" - 0.2;
+END_IF;
+IF "F2_Temp" < 30.0 THEN "F2_Temp" := 30.0; END_IF;
+
+// Furnace 3
+IF "Lamp_Hold" THEN
+  "F3_Temp" := "F3_Temp" + 0.5;  "F3_Energy" := "F3_Energy" + 0.2;
+ELSE
+  "F3_Temp" := "F3_Temp" - 0.2;
+END_IF;
+IF "F3_Temp" < 30.0 THEN "F3_Temp" := 30.0; END_IF;
+
+// Furnace 4
+IF "Lamp_Alarm" THEN
+  "F4_Temp" := "F4_Temp" + 0.5;  "F4_Energy" := "F4_Energy" + 0.2;
+ELSE
+  "F4_Temp" := "F4_Temp" - 0.2;
+END_IF;
+IF "F4_Temp" < 30.0 THEN "F4_Temp" := 30.0; END_IF;
