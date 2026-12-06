@@ -29,20 +29,23 @@ Same heat from 1400 °C, side by side on the HMI:
 
 Other runs: AUTO 0 °C vs late manual turn-down 40–57 °C.
 
-**Demo note:** the furnace temperature is simulated inside the PLC (OB30). The control logic, outputs and HMI are the real system.
+**Demo note:** the furnace temperature is simulated inside the PLC (OB30). The control logic, outputs and HMI are the real system. On a real furnace the outputs step the inverter to holding power, and the target moment comes from the energy delivered, corrected by the operator's dip or pyrometer readings (see `plc/README.md`).
 
 ## Architecture
 See [`docs/MeltWise_Solution_Architecture.pdf`](docs/MeltWise_Solution_Architecture.pdf).
 
 ## Repository structure
 ```
-plc/   SCL code, PLC tag list, how to load into TIA Portal
+plc/   complete TIA Portal V14 project (.zap14), SCL code, PLC tag list
 hmi/   HMI root-screen design (positions, colours, tags), build sheet, layout image
 docs/  solution architecture and control-flow diagram
 archive/  first software-only concept (kept for reference)
 ```
 
 ## How to run
+**Quickest:** in TIA Portal V14 or later, use **Project → Retrieve…** on `plc/MeltWise_4Furnace.zap14`. It opens the complete project (PLC program, tags and the 4-furnace HMI screen), ready to compile and download.
+
+**Or rebuild it from the source files:**
 1. TIA Portal V14 or later, S7-1200 CPU 1214C + KTP700 Basic PN (or PLCSIM / HMI simulation).
 2. Add the tags from `plc/PLC_tags.xlsx`.
 3. Paste `plc/meltwise_OB123.scl` into a Program-cycle OB (SCL) and `plc/SimFurnace_OB30.scl` into a 100 ms Cyclic-interrupt OB.
